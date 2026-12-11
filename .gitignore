@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+*.log
+.env
+
+# local configuration and server lists (not for publishing)
+felixia.yaml
+ollama.txt
+llamacpp.txt

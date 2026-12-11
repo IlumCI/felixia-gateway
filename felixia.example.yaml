@@ -1,0 +1,79 @@
+# Copy to felixia.yaml and edit.
+server:
+  host: 0.0.0.0
+  port: 7070
+  # Clients must send "Authorization: Bearer <key>" when this list is non-empty.
+  # ${ENV_VAR} references are expanded when the config file is loaded.
+  apiKeys: []
+  # Protects /admin/* (and /metrics). Leave unset to allow unauthenticated admin access.
+  # adminApiKey: ${FELIXIA_ADMIN_KEY}
+  # Reject /admin/* from anything but loopback, even if a key is set.
+  # adminLocalOnly: true
+  # Only enable behind a reverse proxy you control.
+  # trustProxy: false
+  # bodyLimitBytes: 104857600
+  # Serve the API over HTTPS:
+  # tls:
+  #   keyFile: ./certs/key.pem
+  #   certFile: ./certs/cert.pem
+  #   # caFile: ./certs/ca.pem
+  #   # passphrase: ${TLS_PASSPHRASE}
+
+storage:
+  # auto = SQLite when node:sqlite is available, otherwise an atomic JSON snapshot.
+  driver: auto
+  dir: ./data
+
+polling:
+  intervalMs: 10000
+  jitter: 0.2
+  timeoutMs: 3000
+  concurrency: 20
+
+routing:
+  retries: 2
+  connectTimeoutMs: 2000
+  headersTimeoutMs: 300000
+  bodyTimeoutMs: 300000
+  breakerFailures: 3
+  breakerCooldownMs: 30000
+
+health:
+  functional:
+    # Actually run a tiny 1-token generation against a random local model,
+    # and (cloud: true) a random cloud model, on each Ollama backend.
+    enabled: false
+    intervalMs: 300000
+    timeoutMs: 120000
+    prompt: "Reply with the single word: ok"
+    numPredict: 1
+    cloud: true
+    # keepAlive: 30s
+
+proxy:
+  # Egress proxy for every backend request and probe.
+  # url: socks5://127.0.0.1:9050   # e.g. Tor
+  # url: http://127.0.0.1:8080
+  noProxy: [localhost, 127.0.0.1]
+
+privacy:
+  # Forward the OpenAI "user" field to backends (default false: stripped).
+  forwardUserField: false
+
+backends:
+  - name: llama-box
+    type: llama.cpp
+    url: http://127.0.0.1:8080
+  - name: ollama-box
+    type: ollama
+    url: http://127.0.0.1:11434
+  # - name: vllm-box
+  #   type: openai
+  #   url: http://127.0.0.1:8000
+  #   apiKey: optional-backend-key
+  #   # Per-backend proxy override:
+  #   proxy: socks5://127.0.0.1:9050
+
+# Optional: extra names clients can use for a model.
+aliases: {}
+#  fast: qwen2.5-7b
